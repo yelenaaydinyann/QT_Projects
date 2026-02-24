@@ -1,0 +1,91 @@
+#include <QApplication>
+#include <QWidget>
+#include <QLabel>
+#include <QRadioButton>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QMessageBox>
+#include <QColorDialog>
+
+int main(int argc, char *argv[])
+{
+    QApplication a(argc, argv);
+    QWidget window;
+    
+  
+    window.setWindowTitle("Հարցաշար - Ֆուտբոլ");
+    window.setMinimumSize(400, 450);
+
+    QVBoxLayout *layout = new QVBoxLayout(&window);
+    layout->setContentsMargins(35, 35, 35, 35);
+    layout->setSpacing(15);
+
+   
+    QLabel *labelQuestion = new QLabel("Ո՞րն է աշխարհի լավագույն ակումբը !");
+    labelQuestion->setWordWrap(true);
+    labelQuestion->setStyleSheet("font-size: 15px; font-weight: bold; color: white;");
+    
+    
+    QRadioButton *option1 = new QRadioButton("Բարսելոնա");
+    QRadioButton *option2 = new QRadioButton("Ռեալ Մադրիդ"); // Ճիշտ տարբերակը
+    QRadioButton *option3 = new QRadioButton("Բավարիա");
+
+    
+    QString radioStyle = "color: #ecf0f1; font-size: 14px;";
+    option1->setStyleSheet(radioStyle);
+    option2->setStyleSheet(radioStyle);
+    option3->setStyleSheet(radioStyle);
+
+    
+    QPushButton *btnVerify = new QPushButton("Ստուգել պատասխանը");
+    QPushButton *btnColor = new QPushButton("Փոխել ֆոնի գույնը");
+
+    
+    QString buttonStyle = "QPushButton {"
+                          "  background-color: #34495e;"
+                          "  color: white;"
+                          "  border: 1px solid #7f8c8d;"
+                          "  border-radius: 4px;"
+                          "  padding: 8px;"
+                          "  font-size: 13px;"
+                          "} "
+                          "QPushButton:hover { background-color: #2c3e50; }";
+
+    btnVerify->setStyleSheet(buttonStyle);
+    btnColor->setStyleSheet(buttonStyle);
+
+    // Էլեմենտների տեղադրումը
+    layout->addWidget(labelQuestion);
+    layout->addSpacing(10);
+    layout->addWidget(option1);
+    layout->addWidget(option2);
+    layout->addWidget(option3);
+    layout->addStretch();
+    layout->addWidget(btnVerify);
+    layout->addWidget(btnColor);
+
+    
+    window.setStyleSheet("background-color: #2b2b2b;");
+
+    // Պատասխանի ստուգում
+    QObject::connect(btnVerify, &QPushButton::clicked, [&]() {
+        if (option2->isChecked()) {
+            QMessageBox::information(&window, "Արդյունք", "Պատասխանը ճիշտ է:");
+        } else if (!option1->isChecked() && !option2->isChecked() && !option3->isChecked()) {
+            QMessageBox::warning(&window, "Զգուշացում", "Խնդրում ենք կատարել ընտրություն:");
+        } else {
+            QMessageBox::critical(&window, "Արդյունք", "Պատասխանը սխալ է:");
+        }
+    });
+
+    // Գույնի ընտրություն
+    QObject::connect(btnColor, &QPushButton::clicked, [&]() {
+        QColor selectedColor = QColorDialog::getColor(Qt::white, &window, "Ընտրեք գույն");
+        if (selectedColor.isValid()) {
+            window.setStyleSheet("background-color: " + selectedColor.name() + ";");
+        }
+    });
+
+    window.show();
+    return a.exec();
+}
